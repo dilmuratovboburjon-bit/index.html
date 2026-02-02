@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>UWED — Trimester Calculator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family:system-ui,-apple-system,Arial,sans-serif;
+      background:linear-gradient(135deg,#667eea,#764ba2);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+      box-sizing:border-box;
+    }
+    .box{
+      width:100%;
+      max-width:520px;
+      background:#fff;
+      padding:22px;
+      border-radius:16px;
+      box-shadow:0 15px 40px rgba(0,0,0,.15);
+    }
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      margin-bottom:10px;
+    }
+    .brand{
+      font-weight:800;
+      letter-spacing:.3px;
+      font-size:14px;
+      color:#222;
+    }
+    .lang{
+      display:flex;
+      gap:8px;
+    }
+    .lang button{
+      padding:7px 10px;
+      border:1px solid #dcdfea;
+      background:#fff;
+      border-radius:10px;
+      font-weight:800;
+      cursor:pointer;
+      font-size:12px;
+    }
+    .lang button.active{
+      background:#eef2ff;
+      border-color:#cfd7ff;
+    }
+
+    h1{
+      text-align:center;
+      font-size:18px;
+      margin:10px 0 18px;
+    }
+    label{
+      font-size:13px;
+      font-weight:800;
+      color:#333;
+      display:block;
+      margin-bottom:6px;
+    }
+    select,input{
+      width:100%;
+      padding:12px;
+      font-size:15px;
+      border-radius:10px;
+      border:1px solid #ccc;
+      margin-bottom:14px;
+      box-sizing:border-box;
+    }
+    .result{
+      background:#f3f6f9;
+      padding:15px;
+      border-radius:12px;
+      text-align:center;
+      font-weight:900;
+      font-size:18px;
+      margin-top:6px;
+    }
+    .note{
+      text-align:center;
+      font-size:12px;
+      color:#666;
+      margin-top:10px;
+      line-height:1.35;
+    }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <div class="topbar">
+    <div class="brand">UWED</div>
+    <div class="lang">
+      <button id="btnRU" class="active" type="button">RU</button>
+      <button id="btnUZ" type="button">UZ</button>
+    </div>
+  </div>
+
+  <h1 id="title">Калькулятор суммы триместра</h1>
+
+  <label id="lblCourse">Курс студента</label>
+  <select id="course">
+    <option value="1" id="opt1">1 курс</option>
+    <option value="2" id="opt2">2 курс</option>
+    <option value="3" id="opt3">3 курс</option>
+    <option value="4" id="opt4">4 курс</option>
+  </select>
+
+  <label id="lblCredits">Количество кредитов</label>
+  <input type="number" id="credits" min="0" step="0.5" placeholder="Например: 28">
+
+  <div class="result" id="total">Общая сумма: 0 сум</div>
+
+  <div class="note" id="note">
+    1–2 курс — 562 500 сум • 3–4 курс — 455 000 сум
+  </div>
+</div>
+
+<script>
+  // ЦЕНА 1 КРЕДИТА
+  const PRICES = { 1: 562500, 2: 562500, 3: 455000, 4: 455000 };
+
+  // Текущий язык
+  let lang = "ru";
+
+  // Тексты интерфейса
+  const T = {
+    ru: {
+      title: "Калькулятор суммы триместра",
+      course: "Курс студента",
+      credits: "Количество кредитов",
+      placeholder: "Например: 28",
+      total: "Общая сумма",
+      currency: "сум",
+      note: "1–2 курс — 562 500 сум • 3–4 курс — 455 000 сум",
+      courseOpts: ["1 курс", "2 курс", "3 курс", "4 курс"]
+    },
+    uz: {
+      title: "Trimestr summasi kalkulyatori",
+      course: "Talabaning kursi",
+      credits: "Kreditlar soni",
+      placeholder: "Masalan: 28",
+      total: "Umumiy summa",
+      currency: "so'm",
+      note: "1–2-kurs — 562 500 so'm • 3–4-kurs — 455 000 so'm",
+      courseOpts: ["1-kurs", "2-kurs", "3-kurs", "4-kurs"]
+    }
+  };
+
+  const btnRU = document.getElementById("btnRU");
+  const btnUZ = document.getElementById("btnUZ");
+
+  const titleEl = document.getElementById("title");
+  const lblCourseEl = document.getElementById("lblCourse");
+  const lblCreditsEl = document.getElementById("lblCredits");
+  const courseEl = document.getElementById("course");
+  const creditsEl = document.getElementById("credits");
+  const totalEl = document.getElementById("total");
+  const noteEl = document.getElementById("note");
+
+  const opt1 = document.getElementById("opt1");
+  const opt2 = document.getElementById("opt2");
+  const opt3 = document.getElementById("opt3");
+  const opt4 = document.getElementById("opt4");
+
+  function applyLang() {
+    // кнопки
+    btnRU.classList.toggle("active", lang === "ru");
+    btnUZ.classList.toggle("active", lang === "uz");
+
+    // тексты
+    titleEl.textContent = T[lang].title;
+    lblCourseEl.textContent = T[lang].course;
+    lblCreditsEl.textContent = T[lang].credits;
+    creditsEl.placeholder = T[lang].placeholder;
+    noteEl.textContent = T[lang].note;
+
+    // опции курсов
+    const o = T[lang].courseOpts;
+    opt1.textContent = o[0];
+    opt2.textContent = o[1];
+    opt3.textContent = o[2];
+    opt4.textContent = o[3];
+
+    // пересчитать итог с новым языком
+    calculate();
+  }
+
+  function calculate() {
+    const course = courseEl.value;
+    const credits = Number(creditsEl.value) || 0;
+    const sum = credits * PRICES[course];
+    const currency = T[lang].currency;
+
+    totalEl.textContent =
+      T[lang].total + ": " + sum.toLocaleString("ru-RU") + " " + currency;
+  }
+
+  btnRU.addEventListener("click", () => { lang = "ru"; applyLang(); });
+  btnUZ.addEventListener("click", () => { lang = "uz"; applyLang(); });
+
+  courseEl.addEventListener("change", calculate);
+  creditsEl.addEventListener("input", calculate);
+
+  // init
+  applyLang();
+</script>
+
+</body>
+</html>
